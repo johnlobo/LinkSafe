@@ -9,11 +9,11 @@ npm install
 npm run dev        # Custom Node server at port 9002 (see Proxy section)
 npm run build      # Production build
 npm run typecheck  # tsc --noEmit (run manually — build ignores TS errors)
-npm run lint       # ESLint (run manually — build ignores lint errors)
+npm run lint       # ESLint (run manually)
 ./release.sh       # Interactive: commit + push + bump patch version + tag
 ```
 
-`typescript.ignoreBuildErrors` and `eslint.ignoreDuringBuilds` are both `true` in `next.config.mjs`. Always run `typecheck` and `lint` manually.
+`typescript.ignoreBuildErrors` is `true` in `next.config.mjs`. Always run `typecheck` and `lint` manually.
 
 ## code-server Proxy
 
@@ -69,7 +69,7 @@ When a URL is entered in `AddBookmarkDialog` and the field loses focus, the clie
 `src/ai/genkit.ts` initializes the Genkit instance with `googleAI()` — requires `GOOGLE_GENAI_API_KEY` in `.env.local` if AI flows are used.
 
 ### Version
-`NEXT_PUBLIC_APP_VERSION` is read from `package.json` at build time in `next.config.mjs` and displayed in the sidebar footer. `release.sh` bumps the patch version and creates a git tag after a successful push, triggering the GitHub Actions deploy workflow.
+`NEXT_PUBLIC_APP_VERSION` is read from `package.json` at build time in `next.config.mjs` and displayed in the sidebar footer. `release.sh` bumps the patch version and pushes a git tag. The deploy workflow runs only when a GitHub Release is published.
 
 ### Production deployment
-Docker image built by GitHub Actions on release, pushed to `ghcr.io/johnlobo/linksafe:latest`, deployed via SSH to `/home/ubuntu/docker/linksafe/`. Reverse proxy: Nginx Proxy Manager on the same Docker `proxy-network`, forwarding to container `linksafe:3000`.
+Docker image built by GitHub Actions on release, pushed to `ghcr.io/johnlobo/linksafe:latest`, deployed via SSH to `/home/ubuntu/docker/linksafe/`. Reverse proxy: Caddy on the external Docker network `proxy`, forwarding to container `linksafe:3000`.
